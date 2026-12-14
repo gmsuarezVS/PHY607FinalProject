@@ -135,8 +135,10 @@ def plot_zeros(c_roots, d_roots):
 
     left, right, bottom, top = REGION
     for roots, marker, label in [(c_roots, "o", "C"), (d_roots, "x", "D")]:
-        plt.scatter([s.real for s in roots], [s.imag for s in roots], marker=marker, label=label)
-    plt.axvline(0.5, color="0.65", linestyle="--")
+        plt.plot([s.real for s in roots], [s.imag for s in roots], linestyle="none",
+                 marker=marker, markersize=8 if marker == "o" else 4,
+                 markerfacecolor="none", color="black", label=label)
+    plt.axvline(0.5, color="black", linestyle="--")
     plt.xlim(left, right)
     plt.ylim(bottom, top)
     plt.xlabel("Re(s)")
