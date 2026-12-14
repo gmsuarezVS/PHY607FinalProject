@@ -18,7 +18,7 @@ def log_derivative(s):
         return complex(mp.zeta(s, derivative=1) / mp.zeta(s))
 
 
-# B: count and locate roots with rectangular contours.
+# C: count and locate roots with rectangular contours.
 
 def contour(box, n):
     left, right, bottom, top = box
@@ -72,7 +72,7 @@ def moment_root(box, log_f=log_derivative):
     return trapezoid(points, points * ratio) / (2j * np.pi)
 
 
-def part_b(box=REGION):
+def part_c(box=REGION):
     start = perf_counter()
     count = count_zeros(box)
     roots = [moment_root(piece) for piece in isolate(box, count)]
@@ -80,7 +80,7 @@ def part_b(box=REGION):
     return sorted(roots, key=lambda z: z.imag)
 
 
-# C: use circle samples to find roots of local Taylor polynomials.
+# D: use circle samples to find roots of local Taylor polynomials.
 
 def taylor_coefficients(center, radius, k, m, f=zeta):
     angles = 2 * np.pi * np.arange(m) / m
@@ -111,7 +111,7 @@ def disk_roots(box, k, m):
     return sorted(roots, key=lambda z: z.imag)
 
 
-def part_c(box=REGION):
+def part_d(box=REGION):
     for k in (8, 12, 16):
         start = perf_counter()
         roots = disk_roots(box, k, 256)
@@ -127,14 +127,14 @@ def print_roots(roots):
               f"|zeta|={abs(zeta(s)):.2e}  |Re-1/2|={abs(s.real - 0.5):.2e}")
 
 
-def plot_zeros(b_roots, c_roots):
+def plot_zeros(c_roots, d_roots):
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     left, right, bottom, top = REGION
-    for roots, marker, label in [(b_roots, "o", "B"), (c_roots, "x", "C")]:
+    for roots, marker, label in [(c_roots, "o", "C"), (d_roots, "x", "D")]:
         plt.scatter([s.real for s in roots], [s.imag for s in roots], marker=marker, label=label)
     plt.axvline(0.5, color="0.65", linestyle="--")
     plt.xlim(left, right)
@@ -149,13 +149,13 @@ def plot_zeros(b_roots, c_roots):
 
 if __name__ == "__main__":
     start = perf_counter()
-    print("Part B")
-    b_roots = part_b()
-    print_roots(b_roots)
-
-    print("\nPart C")
+    print("Part C")
     c_roots = part_c()
     print_roots(c_roots)
 
-    plot_zeros(b_roots, c_roots)
+    print("\nPart D")
+    d_roots = part_d()
+    print_roots(d_roots)
+
+    plot_zeros(c_roots, d_roots)
     print(f"\nSaved zeros.png. Total time: {perf_counter() - start:.2f} s")
